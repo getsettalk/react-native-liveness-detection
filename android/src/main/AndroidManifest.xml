@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.CAMERA" />
+
+  <!-- Phones without a camera can still install the app: isAvailable() is false there. -->
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
+  <application>
+    <activity
+      android:name="com.livenessdetection.LivenessActivity"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection"
+      android:exported="false"
+      android:screenOrientation="portrait"
+      android:theme="@style/LivenessDetectionTheme" />
+  </application>
+</manifest>
