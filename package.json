@@ -1,6 +1,6 @@
 {
   "name": "react-native-liveness-detection",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Face liveness detection for React Native on Android and iOS: on-device selfie verification with blink, smile and head-turn steps, live photos, no cloud and no fees. TurboModule, New Architecture, TypeScript, Expo dev builds.",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",

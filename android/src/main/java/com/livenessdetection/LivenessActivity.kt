@@ -2,6 +2,7 @@ package com.livenessdetection
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Matrix
@@ -19,6 +20,7 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -69,6 +71,8 @@ class LivenessActivity : AppCompatActivity() {
   private lateinit var hint: TextView
   private lateinit var counter: TextView
   private lateinit var takeAnyway: Button
+  /** Turns until the first frame was looked at: opening the camera can take seconds. */
+  private lateinit var spinner: ProgressBar
 
   private val ui = Handler(Looper.getMainLooper())
   private val worker: ExecutorService = Executors.newSingleThreadExecutor()
@@ -149,6 +153,7 @@ class LivenessActivity : AppCompatActivity() {
       }
     openedAt = SystemClock.elapsedRealtime()
     showStep()
+    hint.text = text("loading")
     startCamera()
   }
 
@@ -315,6 +320,7 @@ class LivenessActivity : AppCompatActivity() {
     photos.add(photo)
     tell("step_completed")
     counting = false
+    spinner.visibility = View.GONE
     ui.removeCallbacksAndMessages(null)
     if (intent.getBooleanExtra(IN_HAPTICS, true)) oval.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
     title.text = text("good")
@@ -359,6 +365,7 @@ class LivenessActivity : AppCompatActivity() {
   private fun countdown() {
     if (counting || paused || finished) return
     counting = true
+    spinner.visibility = View.GONE
     takeAnyway.visibility = View.INVISIBLE
     fun tick(left: Int) {
       if (left == 0) {
@@ -372,6 +379,7 @@ class LivenessActivity : AppCompatActivity() {
   }
 
   private fun showHint(h: FaceSteps.Hint) {
+    spinner.visibility = View.GONE
     val new = if (h == FaceSteps.Hint.NONE) "" else text("hint_${h.name.lowercase()}")
     if (hint.text != new) hint.text = new
     if (h != lastHint) {
@@ -445,6 +453,8 @@ class LivenessActivity : AppCompatActivity() {
       PreviewView(this).apply {
         implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         scaleType = PreviewView.ScaleType.FILL_CENTER
+        // Black until the first picture otherwise.
+        setBackgroundColor(color("ring"))
       }
     oval =
       OvalView(
@@ -454,10 +464,15 @@ class LivenessActivity : AppCompatActivity() {
         okColor = ColorUtils.blendARGB(color("background"), accent, 0.45f),
         doneColor = color("success"),
       )
+    spinner = ProgressBar(this).apply { indeterminateTintList = ColorStateList.valueOf(accent) }
     val camera =
       ThreeByFour(this).apply {
         addView(preview, FrameLayout.LayoutParams(-1, -1))
         addView(oval, FrameLayout.LayoutParams(-1, -1))
+        // Every child gets the size of the picture, so the spinner needs a box of its own.
+        addView(
+          FrameLayout(context).apply { addView(spinner, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER)) }
+        )
       }
     takeAnyway =
       Button(this).apply {

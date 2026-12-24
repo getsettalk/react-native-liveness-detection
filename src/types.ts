@@ -26,7 +26,7 @@ export interface LivenessTexts {
   hint_other_side: string;
   /** Shown for a moment after each step. */
   good: string;
-  /** While the face detector is still being downloaded (Android). */
+  /** While the camera opens, or the face detector is still downloading (Android). */
   loading: string;
   /** The button that takes the photo without detection. */
   take_anyway: string;

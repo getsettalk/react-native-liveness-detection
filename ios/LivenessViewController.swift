@@ -46,6 +46,8 @@ final class LivenessViewController: UIViewController {
   private let hintLabel = UILabel()
   private let counterLabel = UILabel()
   private let takeAnyway = UIButton(type: .system)
+  /// Turns until the first frame was looked at: opening the camera can take a moment.
+  private let spinner = UIActivityIndicatorView(style: .large)
   private lazy var oval = OvalView(preview: camera.previewLayer, options: options)
   private let haptics = UINotificationFeedbackGenerator()
 
@@ -80,6 +82,8 @@ final class LivenessViewController: UIViewController {
     buildLayout()
     openedAt = Date()
     showStep()
+    hintLabel.text = options.text("loading")
+    spinner.startAnimating()
     camera.start()
     let center = NotificationCenter.default
     center.addObserver(self, selector: #selector(dimScreen), name: UIApplication.willResignActiveNotification, object: nil)
@@ -215,6 +219,7 @@ final class LivenessViewController: UIViewController {
     guard onDone != nil else { return }
     photos.append(photo)
     counting = false
+    spinner.stopAnimating()
     clearTimers()
     tell("step_completed")
     if options.haptics { haptics.notificationOccurred(.success) }
@@ -256,6 +261,10 @@ final class LivenessViewController: UIViewController {
   }
 
   private func show(_ hint: FaceSteps.Hint) {
+    if spinner.isAnimating {
+      spinner.stopAnimating()
+      if !counting { hintLabel.text = " " }
+    }
     guard !counting, onDone != nil, photos.count == step, hint != lastHint else { return }
     lastHint = hint
     // A space keeps the line's height, so nothing jumps.
@@ -276,6 +285,7 @@ final class LivenessViewController: UIViewController {
   @objc private func countdown() {
     guard !counting, onDone != nil, photos.count == step else { return }
     counting = true
+    spinner.stopAnimating()
     takeAnyway.alpha = 0
     camera.queue.async { self.mode = .paused }
     func tick(_ left: Int) {
@@ -332,7 +342,9 @@ final class LivenessViewController: UIViewController {
     takeAnyway.alpha = 0
     takeAnyway.addTarget(self, action: #selector(countdown), for: .touchUpInside)
 
-    let all = [close, counterLabel, titleLabel, oval, hintLabel, takeAnyway]
+    spinner.color = accent
+
+    let all = [close, counterLabel, titleLabel, oval, spinner, hintLabel, takeAnyway]
     for part in all {
       part.translatesAutoresizingMaskIntoConstraints = false
       view.addSubview(part)
@@ -358,6 +370,9 @@ final class LivenessViewController: UIViewController {
       oval.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 8),
       oval.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
       oval.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
+
+      spinner.centerXAnchor.constraint(equalTo: oval.centerXAnchor),
+      spinner.centerYAnchor.constraint(equalTo: oval.centerYAnchor),
 
       hintLabel.topAnchor.constraint(equalTo: oval.bottomAnchor, constant: 12),
       hintLabel.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 24),
