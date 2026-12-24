@@ -29,7 +29,7 @@
 | --- | --- | --- |
 | Camera | CameraX | AVFoundation |
 | Face detection | Google ML Kit | Apple Vision (part of iOS) |
-| Extra download | Detector comes through Google Play services, once per phone (or [bundle it](#android-bundle-the-face-detector)) | None |
+| Extra download | Detector comes through Google Play services, once per phone (or [bundle it](#-android-bundle-the-face-detector)) | None |
 | Minimum version | Android 7.0 (API 24) | iOS 15.1 |
 
 > [!IMPORTANT]
@@ -453,7 +453,7 @@ Photos of faces are sensitive data. If you upload them: tell people before the c
 
 - **`TurboModuleRegistry.getEnforcing(...): 'LivenessDetection' could not be found`:** rebuild the app after installing (and run `pod install`). Expo Go doesn't work.
 - **iOS shows a grey picture that says “Simulator”:** the simulator has no camera. Photos there are always `detected: false`. Use a real iPhone.
-- **Android stays on “Getting ready…”:** the detector is still downloading. Call `prepare()` earlier or [bundle it](#android-bundle-the-face-detector).
+- **Android stays on “Getting ready…”:** the detector is still downloading. Call `prepare()` earlier or [bundle it](#-android-bundle-the-face-detector).
 
 ## 🧪 Try the example
 
